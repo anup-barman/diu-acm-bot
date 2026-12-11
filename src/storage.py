@@ -8,8 +8,8 @@ import os
 import threading
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
-from models import Contest
-import config
+from src.models import Contest
+from src import config
 
 logger = logging.getLogger(__name__)
 

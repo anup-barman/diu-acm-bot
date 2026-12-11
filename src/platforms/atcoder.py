@@ -7,8 +7,8 @@ import datetime
 import zoneinfo
 import requests
 from bs4 import BeautifulSoup
-from models import Contest
-import config
+from src.models import Contest
+from src import config
 
 logger = logging.getLogger(__name__)
 

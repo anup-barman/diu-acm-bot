@@ -2,7 +2,7 @@
 Message formatter for contest reminders matching DIU ACM format.
 """
 
-from models import Contest
+from src.models import Contest
 
 
 def format_contest_notice(contest: Contest) -> str:

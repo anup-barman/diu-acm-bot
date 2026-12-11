@@ -9,17 +9,17 @@ import threading
 import time
 import requests
 
-import config
-from storage import NotifiedStore
-from models import Contest
-from formatter import format_contest_notice
-from scheduler import (
+from src import config
+from src.storage import NotifiedStore
+from src.models import Contest
+from src.formatter import format_contest_notice
+from src.scheduler import (
     fetch_all_upcoming_contests,
     check_and_notify,
     run_scheduler_worker,
     send_notice_to_chats,
 )
-from bot import create_bot, register_handlers
+from src.bot import create_bot, register_handlers
 
 logging.basicConfig(
     level=logging.INFO,
@@ -188,6 +188,7 @@ def main():
 
         bot = create_bot()
         notified = check_and_notify(bot=bot, store=store, dry_run=False, force=args.force)
+        store.prune_old()
         print(f"✅ Single check completed. {len(notified)} reminder(s) sent.")
         return
 

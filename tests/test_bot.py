@@ -4,14 +4,19 @@ Unit tests for ACM Contest Reminder Bot.
 
 import unittest
 import datetime
+import json
 import tempfile
+import threading
+import time
 import zoneinfo
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
-from models import Contest
-from formatter import format_contest_notice
-from storage import NotifiedStore
-from scheduler import check_and_notify
+from src import config
+from src.models import Contest
+from src.formatter import format_contest_notice
+from src.storage import NotifiedStore
+from src.scheduler import check_and_notify
 
 
 class TestContestReminderBot(unittest.TestCase):
@@ -96,6 +101,80 @@ class TestContestReminderBot(unittest.TestCase):
             store2 = NotifiedStore(filepath=store_file)
             self.assertTrue(store2.is_notified(contest))
             self.assertEqual(store2.get_notified_count(), 1)
+
+    def test_check_and_notify_sends_only_once_across_restarts(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store_file = Path(tmpdir) / "notified_contests.json"
+            upcoming_contest = Contest(
+                platform="codeforces",
+                id="2300",
+                name="Codeforces Round 1200 (Div. 2)",
+                start_time=datetime.datetime.now(self.tz) + datetime.timedelta(hours=12),
+                duration_seconds=7200,
+                link="https://codeforces.com/contests/2300",
+            )
+            mock_bot = MagicMock()
+
+            with (
+                patch("src.scheduler.fetch_all_upcoming_contests", return_value=[upcoming_contest]),
+                patch.object(config, "TELEGRAM_CHAT_IDS", ["@diu_acm_notices"]),
+                patch("src.scheduler.time.sleep"),
+            ):
+                first_store = NotifiedStore(filepath=store_file)
+                first_sent = check_and_notify(bot=mock_bot, store=first_store)
+
+                # Simulate a separate --check invocation reloading state from disk
+                second_store = NotifiedStore(filepath=store_file)
+                second_sent = check_and_notify(bot=mock_bot, store=second_store)
+
+            self.assertEqual(len(first_sent), 1)
+            self.assertEqual(len(second_sent), 0)
+            self.assertEqual(mock_bot.send_message.call_count, 1)
+
+    def test_check_and_notify_prevents_concurrent_duplicates(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            store_file = Path(tmpdir) / "notified_contests.json"
+            store = NotifiedStore(filepath=store_file)
+            upcoming_contest = Contest(
+                platform="atcoder",
+                id="abc500",
+                name="AtCoder Beginner Contest 500",
+                start_time=datetime.datetime.now(self.tz) + datetime.timedelta(hours=6),
+                duration_seconds=6000,
+                link="https://atcoder.jp/contests/abc500",
+            )
+            mock_bot = MagicMock()
+
+            def slow_send(*args, **kwargs):
+                time.sleep(0.05)
+
+            mock_bot.send_message.side_effect = slow_send
+            results = []
+
+            def worker():
+                results.append(check_and_notify(bot=mock_bot, store=store))
+
+            with (
+                patch("src.scheduler.fetch_all_upcoming_contests", return_value=[upcoming_contest]),
+                patch.object(config, "TELEGRAM_CHAT_IDS", ["@diu_acm_notices"]),
+                patch("src.scheduler.time.sleep"),
+            ):
+                t1 = threading.Thread(target=worker)
+                t2 = threading.Thread(target=worker)
+                t1.start()
+                t2.start()
+                t1.join()
+                t2.join()
+
+            self.assertEqual(mock_bot.send_message.call_count, 1)
+            self.assertEqual(sum(len(r) for r in results), 1)
+
+    def test_notified_contests_file_initialized_as_valid_json(self):
+        storage_path = config.BASE_DIR / "notified_contests.json"
+        self.assertTrue(storage_path.is_file())
+        with open(storage_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        self.assertIsInstance(data, dict)
 
 
 if __name__ == "__main__":

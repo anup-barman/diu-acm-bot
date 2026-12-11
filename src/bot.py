@@ -6,11 +6,11 @@ import logging
 from datetime import datetime
 import telebot
 from telebot import types
-import config
-from models import Contest
-from storage import NotifiedStore
-from formatter import format_contest_notice
-from scheduler import fetch_all_upcoming_contests, check_and_notify
+from src import config
+from src.models import Contest
+from src.storage import NotifiedStore
+from src.formatter import format_contest_notice
+from src.scheduler import fetch_all_upcoming_contests, check_and_notify
 
 logger = logging.getLogger(__name__)
 

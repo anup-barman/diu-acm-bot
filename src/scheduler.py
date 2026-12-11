@@ -6,13 +6,15 @@ import logging
 import time
 import threading
 from datetime import datetime
-from models import Contest
-from platforms import fetch_codeforces_contests, fetch_atcoder_contests
-from formatter import format_contest_notice
-from storage import NotifiedStore
-import config
+from src.models import Contest
+from src.platforms import fetch_codeforces_contests, fetch_atcoder_contests
+from src.formatter import format_contest_notice
+from src.storage import NotifiedStore
+from src import config
 
 logger = logging.getLogger(__name__)
+# Prevent overlapping reminder runs (e.g. background loop + /check) from double-sending.
+_check_lock = threading.Lock()
 
 
 def fetch_all_upcoming_contests() -> list[Contest]:
@@ -99,56 +101,57 @@ def check_and_notify(
     Returns:
         List of contests that triggered notifications.
     """
-    if store is None:
-        store = NotifiedStore()
+    with _check_lock:
+        if store is None:
+            store = NotifiedStore()
 
-    contests = fetch_all_upcoming_contests()
-    now = datetime.now(config.TZ)
-    notified_contests: list[Contest] = []
+        contests = fetch_all_upcoming_contests()
+        now = datetime.now(config.TZ)
+        notified_contests: list[Contest] = []
 
-    logger.info(
-        "Checking %d contests against reminder window (<= %.1f hours)...",
-        len(contests),
-        config.REMINDER_HOURS_BEFORE,
-    )
+        logger.info(
+            "Checking %d contests against reminder window (<= %.1f hours)...",
+            len(contests),
+            config.REMINDER_HOURS_BEFORE,
+        )
 
-    for contest in contests:
-        hours_left = contest.hours_until_start(now)
+        for contest in contests:
+            hours_left = contest.hours_until_start(now)
 
-        # Check if contest starts within the reminder window and is still in future
-        if 0 < hours_left <= config.REMINDER_HOURS_BEFORE:
-            already_sent = store.is_notified(contest)
-            if already_sent and not force:
-                logger.debug(
-                    "Skipping '%s' (starts in %.2fh) - already notified.",
+            # Check if contest starts within the reminder window and is still in future
+            if 0 < hours_left <= config.REMINDER_HOURS_BEFORE:
+                already_sent = store.is_notified(contest)
+                if already_sent and not force:
+                    logger.debug(
+                        "Skipping '%s' (starts in %.2fh) - already notified.",
+                        contest.name,
+                        hours_left,
+                    )
+                    continue
+
+                logger.info(
+                    "Triggering reminder for '%s' (%s, starts in %.2f hours)",
                     contest.name,
+                    contest.platform,
                     hours_left,
                 )
-                continue
 
-            logger.info(
-                "Triggering reminder for '%s' (%s, starts in %.2f hours)",
-                contest.name,
-                contest.platform,
-                hours_left,
-            )
+                message = format_contest_notice(contest)
 
-            message = format_contest_notice(contest)
-
-            if dry_run or bot is None:
-                print("\n" + "=" * 50)
-                print(f"[DRY-RUN / CONSOLE] ({contest.platform.upper()}) Starts in {hours_left:.2f}h:")
-                print("=" * 50)
-                print(message)
-                print("=" * 50 + "\n")
-                notified_contests.append(contest)
-            else:
-                sent = send_notice_to_chats(bot, message, config.TELEGRAM_CHAT_IDS)
-                if sent:
-                    store.mark_notified(contest)
+                if dry_run or bot is None:
+                    print("\n" + "=" * 50)
+                    print(f"[DRY-RUN / CONSOLE] ({contest.platform.upper()}) Starts in {hours_left:.2f}h:")
+                    print("=" * 50)
+                    print(message)
+                    print("=" * 50 + "\n")
                     notified_contests.append(contest)
+                else:
+                    sent = send_notice_to_chats(bot, message, config.TELEGRAM_CHAT_IDS)
+                    if sent:
+                        store.mark_notified(contest)
+                        notified_contests.append(contest)
 
-    return notified_contests
+        return notified_contests
 
 
 def run_scheduler_worker(bot, store: NotifiedStore, stop_event: threading.Event):

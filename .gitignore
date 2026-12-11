@@ -1,9 +1,6 @@
 # Environment variables
 .env
 
-# Storage for notified contests
-notified_contests.json
-
 # Python bytecode & cache
 __pycache__/
 *.py[cod]

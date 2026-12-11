@@ -6,6 +6,13 @@ on:
     - cron: '*/30 * * * *'
   workflow_dispatch: # Allows manual trigger from GitHub UI
 
+permissions:
+  contents: write
+
+concurrency:
+  group: contest-reminder
+  cancel-in-progress: false
+
 jobs:
   check-contests:
     runs-on: ubuntu-latest
@@ -37,10 +44,11 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add notified_contests.json || true
+          git add -f notified_contests.json
           if git diff --staged --quiet; then
             echo "No changes in notified contests."
           else
             git commit -m "chore: update notified contests [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
             git push
           fi
