@@ -5,5 +5,12 @@
     "name": "AtCoder Beginner Contest 488",
     "start_time": "2026-12-12T18:00:00+06:00",
     "notified_at": "2026-12-12T03:57:28.032603+00:00"
+  },
+  "atcoder_agc080": {
+    "platform": "atcoder",
+    "contest_id": "agc080",
+    "name": "AtCoder Grand Contest 080",
+    "start_time": "2026-12-13T18:00:00+06:00",
+    "notified_at": "2026-12-12T19:13:53.982534+00:00"
   }
 }
