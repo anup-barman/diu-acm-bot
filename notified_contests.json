@@ -33,5 +33,19 @@
     "name": "Codeforces Round 1141 (Div. 2)",
     "start_time": "2026-12-15T20:35:00+06:00",
     "notified_at": "2026-12-15T09:31:39.591869+00:00"
+  },
+  "codeforces_2299": {
+    "platform": "codeforces",
+    "contest_id": "2299",
+    "name": "2026-2027 ICPC, SWERC (Unrated, Online Mirror, ICPC Rules, Teams Preferred)",
+    "start_time": "2026-12-20T15:05:00+06:00",
+    "notified_at": "2026-12-19T14:51:17.240872+00:00"
+  },
+  "atcoder_abc489": {
+    "platform": "atcoder",
+    "contest_id": "abc489",
+    "name": "UNIQUE VISION Programming Contest 2026 (ChristmasAtCoder Beginner Contest 489)",
+    "start_time": "2026-12-20T18:00:00+06:00",
+    "notified_at": "2026-12-19T14:51:18.732979+00:00"
   }
 }
