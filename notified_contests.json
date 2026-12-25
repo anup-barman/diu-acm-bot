@@ -82,5 +82,12 @@
     "name": "AtCoder Heuristic Contest 076",
     "start_time": "2026-12-26T12:00:00+06:00",
     "notified_at": "2026-12-25T06:40:40.774290+00:00"
+  },
+  "atcoder_abc490": {
+    "platform": "atcoder",
+    "contest_id": "abc490",
+    "name": "AtCoder Goods Programming Contest (AtCoder Beginner Contest 490)",
+    "start_time": "2026-12-26T18:00:00+06:00",
+    "notified_at": "2026-12-25T14:24:35.062156+00:00"
   }
 }
