@@ -75,5 +75,12 @@
     "name": "Codeforces Round 1143 (Div. 3)",
     "start_time": "2026-12-24T20:35:00+06:00",
     "notified_at": "2026-12-23T20:18:36.013602+00:00"
+  },
+  "atcoder_ahc076": {
+    "platform": "atcoder",
+    "contest_id": "ahc076",
+    "name": "AtCoder Heuristic Contest 076",
+    "start_time": "2026-12-26T12:00:00+06:00",
+    "notified_at": "2026-12-25T06:40:40.774290+00:00"
   }
 }
