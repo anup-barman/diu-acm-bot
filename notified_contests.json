@@ -89,5 +89,12 @@
     "name": "Codeforces Round 1144 (Div. 2)",
     "start_time": "2026-12-26T20:35:00+06:00",
     "notified_at": "2026-12-25T19:58:22.614348+00:00"
+  },
+  "atcoder_agc081": {
+    "platform": "atcoder",
+    "contest_id": "agc081",
+    "name": "AtCoder Grand Contest 081",
+    "start_time": "2026-12-27T18:00:00+06:00",
+    "notified_at": "2026-12-26T16:42:59.841532+00:00"
   }
 }
