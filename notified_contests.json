@@ -75,5 +75,12 @@
     "name": "Good Bye 2026",
     "start_time": "2026-12-29T20:35:00+06:00",
     "notified_at": "2026-12-28T21:15:35.198917+00:00"
+  },
+  "atcoder_abc491": {
+    "platform": "atcoder",
+    "contest_id": "abc491",
+    "name": "AtCoder Beginner Contest 491 (Promotion of Engineer Guild Fes)",
+    "start_time": "2027-01-02T18:00:00+06:00",
+    "notified_at": "2027-01-01T19:13:07.968780+00:00"
   }
 }
